@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Payment Page (Singleton Example)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; margin: 2rem; background: #f9fafb; }
+    .card { max-width: 480px; border: 1px solid #e5e7eb; border-radius: 16px; padding: 1.5rem; margin: auto; background: white; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+    h1 { margin: 0 0 1rem; font-size: 1.5rem; text-align: center; }
+    label { display: block; margin-top: 1rem; font-weight: 600; }
+    input { width: 100%; padding: 0.6rem; border: 1px solid #d1d5db; border-radius: 8px; margin-top: 0.25rem; }
+    button { margin-top: 1.5rem; width: 100%; background: #2563eb; color: white; border: none; padding: 0.75rem; border-radius: 9999px; cursor: pointer; font-size: 1rem; }
+    button:hover { background: #1e40af; }
+    p { text-align: center; margin-top: 1rem; color: #374151; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Secure Payment</h1>
+    <form id="paymentForm">
+      <label for="name">Cardholder Name</label>
+      <input type="text" id="name" placeholder="John Doe" required />
+
+      <label for="card">Card Number</label>
+      <input type="text" id="card" placeholder="1234 5678 9012 3456" required />
+
+      <label for="expiry">Expiry Date</label>
+      <input type="text" id="expiry" placeholder="MM/YY" required />
+
+      <label for="cvv">CVV</label>
+      <input type="password" id="cvv" placeholder="123" required />
+
+      <button type="submit">Pay Now</button>
+    </form>
+    <p id="status">Awaiting payment...</p>
+  </div>
+
+  <script>
+    // Singleton PaymentProcessor
+    class PaymentProcessor {
+      constructor() {
+        if (PaymentProcessor.#instance) return PaymentProcessor.#instance;
+        this.transactions = [];
+        PaymentProcessor.#instance = this;
+        Object.freeze(this);
+      }
+
+      processPayment(details) {
+        const tx = {
+          id: Date.now(),
+          ...details,
+          status: 'success',
+        };
+        this.transactions.push(tx);
+        return tx;
+      }
+
+      getAllTransactions() {
+        return this.transactions;
+      }
+
+      static getInstance() {
+        return PaymentProcessor.#instance ?? new PaymentProcessor();
+      }
+
+      static #instance = null;
+    }
+
+    // UI logic
+    const form = document.getElementById('paymentForm');
+    const status = document.getElementById('status');
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const processor = PaymentProcessor.getInstance();
+      const tx = processor.processPayment({
+        name: document.getElementById('name').value,
+        card: document.getElementById('card').value,
+        expiry: document.getElementById('expiry').value,
+        cvv: document.getElementById('cvv').value,
+      });
+
+      status.textContent = Payment successful! Transaction ID: ${tx.id};
+      console.log('All transactions so far:', processor.getAllTransactions());
+    });
+  </script>
+</body>
+</html>
